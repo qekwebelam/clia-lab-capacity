@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLIA Laboratory Capacity Map, Q3 2026</title>
+<style>
+:root{
+  --surface-0:#f6f5f2; --surface-1:#fcfcfb; --ink-1:#1c1c1a; --ink-2:#4a4a46; --ink-3:#77776f;
+  --rule:#e3e2dd; --nodata:#e9e8e4; --zero:#d9d7d1; --stroke:#fcfcfb; --state:#5c5c57;
+  --draft-bg:#fff4d6; --draft-ink:#6b4b00; --accent:#256abf;
+  --r1:#cde2fb; --r2:#9ec5f4; --r3:#6da7ec; --r4:#3987e5; --r5:#256abf; --r6:#184f95; --r7:#0d366b;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --surface-0:#121211; --surface-1:#1a1a19; --ink-1:#f1f0ec; --ink-2:#c3c2bc; --ink-3:#8e8d86;
+    --rule:#33332f; --nodata:#2a2a27; --zero:#3a3a36; --stroke:#1a1a19; --state:#b9b8b2;
+    --draft-bg:#3a2f10; --draft-ink:#f3d68a; --accent:#6da7ec;
+    --r1:#0d366b; --r2:#184f95; --r3:#256abf; --r4:#3987e5; --r5:#6da7ec; --r6:#9ec5f4; --r7:#cde2fb;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-0);color:var(--ink-1);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 48px}
+.draft{background:var(--draft-bg);color:var(--draft-ink);border-radius:8px;padding:8px 14px;font-size:13px;margin-bottom:16px}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--ink-2);margin:0 0 18px;max-width:780px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.tile{background:var(--surface-1);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.tile .n{font-size:26px;font-weight:650;letter-spacing:-.01em}
+.tile .l{color:var(--ink-2);font-size:13px}
+.card{background:var(--surface-1);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;color:var(--ink-2);border:0;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink-1);color:var(--surface-1)}
+select,input[type=search]{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--surface-1);color:var(--ink-1)}
+label.ctl{font-size:13px;color:var(--ink-2);display:inline-flex;gap:6px;align-items:center}
+#map{width:100%;height:auto;display:block}
+#map path.unit{stroke:var(--stroke);stroke-width:.35}
+#map path.unit:hover,#map path.unit.hl{stroke:var(--ink-1);stroke-width:1.5}
+#map path.states{fill:none;stroke:var(--state);stroke-width:.7;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;color:var(--ink-2);margin-top:8px}
+.legend .sw{display:inline-block;width:22px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend .ttl{color:var(--ink-1);font-weight:600;margin-right:4px}
+#tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--ink-1);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:12.5px;box-shadow:0 6px 24px rgba(0,0,0,.14);min-width:230px;display:none;z-index:9}
+#tip h3{font-size:14px;margin:0 0 4px}
+#tip table{border-collapse:collapse;width:100%}
+#tip td{padding:1px 0}
+#tip td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#tip .hr td{border-top:1px solid var(--rule);padding-top:4px}
+.mut{color:var(--ink-3)}
+h2{font-size:18px;margin:28px 0 8px}
+table.data{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+table.data th,table.data td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data th{cursor:pointer;color:var(--ink-2);font-weight:600;position:sticky;top:0;background:var(--surface-1)}
+.tablewrap{max-height:460px;overflow:auto}
+.notes{color:var(--ink-2);font-size:13.5px;max-width:860px}
+.notes li{margin-bottom:6px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CLIA Laboratory Capacity Map</h1>
+  <p class="sub">Every open, CLIA-certified laboratory in the CMS Provider of Services file for July to September 2026, counted by county and state and compared to population. Hover or tap a county for details.</p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Geography">
+        <button data-geo="county" aria-pressed="true">Counties</button>
+        <button data-geo="state" aria-pressed="false">States</button>
+      </div>
+      <label class="ctl">Show
+        <select id="measure">
+          <option value="moderate_high">Moderate and high complexity labs per 100,000</option>
+          <option value="total">All open labs per 100,000</option>
+          <option value="waived">Waived-only sites per 100,000</option>
+          <option value="ppm">Provider-performed microscopy per 100,000</option>
+          <option value="hospital_mh">Hospital labs, moderate/high, per 100,000</option>
+          <option value="independent_mh">Independent labs, moderate/high, per 100,000</option>
+          <option value="physician_office_mh">Physician office labs, moderate/high, per 100,000</option>
+        </select>
+      </label>
+      <label class="ctl">Find
+        <input type="search" id="find" list="names" placeholder="County or state" autocomplete="off">
+        <datalist id="names"></datalist>
+      </label>
+    </div>
+    <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Choropleth map of laboratory capacity"></svg>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <h2>Table view</h2>
+  <p class="notes" style="margin-top:0">Click a column heading to sort. Rates are per 100,000 residents.</p>
+  <div class="card tablewrap"><table class="data" id="tbl"></table></div>
+
+  <h2>About these numbers</h2>
+  <ul class="notes" id="notes"></ul>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script>
+(async function(){
+  const [topo, cap] = await Promise.all([fetch('data/counties-10m.json').then(r=>r.json()), fetch('data/capacity.json').then(r=>r.json())]);
+  const F = cap.fields, S = cap.stats;
+  const fi = k => F.indexOf(k);
+  const fmt = d3.format(','), f2 = d3.format(',.1f');
+  const stateNames = {}; topo.objects.states.geometries.forEach(g=>stateNames[g.id]=g.properties.name);
+  const counties = topojson.feature(topo, topo.objects.counties).features;
+  const states = topojson.feature(topo, topo.objects.states).features;
+  const path = d3.geoPath(d3.geoAlbersUsa().scale(1300).translate([487.5,305]));
+  const svg = d3.select('#map');
+  const ramp = () => [1,2,3,4,5,6,7].map(i=>getComputedStyle(document.documentElement).getPropertyValue('--r'+i).trim());
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  let geo='county', measure='moderate_high';
+
+  // Headline tiles
+  const tiles=[[fmt(S.open_labs),'open CLIA-certified labs'],[fmt(S.moderate_high),'certified for moderate or high complexity testing'],[fmt(S.counties_with_zero_moderate_high),'counties with no moderate or high complexity lab'],[fmt(Math.round(S.pop_in_counties_zero_moderate_high/1e5)/10)+' million','people live in those counties']];
+  d3.select('#tiles').selectAll('div').data(tiles).join('div').attr('class','tile').html(d=>`<div class="n">${d[0]}</div><div class="l">${d[1]}</div>`);
+
+  function rec(id){ return geo==='county' ? cap.county[id] : (cap.state[id]||null)?.slice(1); }
+  function rate(r){ if(!r||!r[0]) return null; return r[fi(measure)]/r[0]*1e5; }
+  function nameOf(d){ return geo==='county' ? `${d.properties.name}, ${stateNames[d.id.slice(0,2)]||''}` : d.properties.name; }
+
+  function draw(){
+    const feats = geo==='county'?counties:states;
+    const vals = feats.map(d=>rate(rec(d.id))).filter(v=>v!=null && v>0);
+    const q = d3.scaleQuantile().domain(vals).range(ramp());
+    const color = d=>{const r=rec(d.id); if(!r||r[0]==null) return css('--nodata'); const v=rate(r); return v===0?css('--zero'):q(v);};
+    svg.selectAll('g').remove();
+    const g = svg.append('g');
+    g.selectAll('path.unit').data(feats).join('path').attr('class','unit').attr('d',path).attr('fill',color)
+      .on('mousemove',(e,d)=>tip(e,d)).on('mouseleave',()=>{d3.select('#tip').style('display','none')})
+      .on('click',(e,d)=>tip(e,d));
+    if(geo==='county') g.append('path').datum(topojson.mesh(topo, topo.objects.states,(a,b)=>a!==b)).attr('class','states').attr('d',path);
+    // legend
+    const qs=q.quantiles(), r=ramp(), lo=[d3.min(vals),...qs], hi=[...qs,d3.max(vals)];
+    const unitName = document.querySelector('#measure option:checked').textContent;
+    d3.select('#legend').html(`<span class="ttl">${unitName}</span>`+r.map((c,i)=>`<span><span class="sw" style="background:${c}"></span>${f2(lo[i])}–${f2(hi[i])}</span>`).join('')+
+      `<span><span class="sw" style="background:${css('--zero')}"></span>0</span><span><span class="sw" style="background:${css('--nodata')};border:1px solid ${css('--rule')}"></span>No data</span>`);
+    table();
+  }
+
+  function tip(e,d){
+    const r=rec(d.id); const t=d3.select('#tip');
+    let h=`<h3>${nameOf(d)}</h3>`;
+    if(!r||r[0]==null){ h+=`<div class="mut">No population match for this area in the source files. See notes.</div>`; }
+    else{
+      const row=(l,k)=>`<tr><td>${l}</td><td>${fmt(r[fi(k)])}</td></tr>`;
+      h+=`<table><tr><td>Population</td><td>${fmt(r[0])}</td></tr>`+
+        `<tr class="hr"><td><strong>${document.querySelector('#measure option:checked').textContent}</strong></td><td><strong>${f2(rate(r))}</strong></td></tr>`+
+        `<tr class="hr"><td>All open labs</td><td>${fmt(r[fi('total')])}</td></tr>`+row('Waived only','waived')+row('Provider-performed microscopy','ppm')+row('Registration (awaiting survey)','registration')+row('Moderate/high complexity','moderate_high')+
+        `<tr class="hr"><td>Hospital labs</td><td>${fmt(r[fi('hospital')])}</td></tr>`+row('Independent labs','independent')+row('Physician office labs','physician_office')+row('Other site types','other')+`</table>`;
+    }
+    t.html(h).style('display','block');
+    const w=t.node().offsetWidth, hgt=t.node().offsetHeight;
+    let x=e.clientX+14, y=e.clientY+14; if(x+w>innerWidth-8) x=e.clientX-w-14; if(y+hgt>innerHeight-8) y=innerHeight-hgt-8;
+    t.style('left',x+'px').style('top',y+'px');
+  }
+
+  let sortKey='rate', sortDir=-1;
+  function table(){
+    const feats=(geo==='county'?counties:states).filter(d=>rec(d.id)&&rec(d.id)[0]);
+    const rows=feats.map(d=>{const r=rec(d.id);return {name:nameOf(d),pop:r[0],total:r[fi('total')],mh:r[fi('moderate_high')],waived:r[fi('waived')],rate:rate(r)}});
+    rows.sort((a,b)=> (a[sortKey]>b[sortKey]?1:a[sortKey]<b[sortKey]?-1:0)*sortDir);
+    const cols=[['name',geo==='county'?'County':'State'],['pop','Population'],['total','Open labs'],['waived','Waived only'],['mh','Moderate/high'],['rate','Selected rate']];
+    const tb=d3.select('#tbl'); tb.html('');
+    tb.append('thead').append('tr').selectAll('th').data(cols).join('th').text(c=>c[1]+(c[0]===sortKey?(sortDir>0?' ▲':' ▼'):'')).on('click',(e,c)=>{sortDir=c[0]===sortKey?-sortDir:(c[0]==='name'?1:-1);sortKey=c[0];table();});
+    tb.append('tbody').selectAll('tr').data(rows).join('tr').html(r=>`<td>${r.name}</td><td>${fmt(r.pop)}</td><td>${fmt(r.total)}</td><td>${fmt(r.waived)}</td><td>${fmt(r.mh)}</td><td>${f2(r.rate)}</td>`);
+    d3.select('#names').selectAll('option').data(rows.map(r=>r.name)).join('option').attr('value',d=>d);
+  }
+
+  d3.selectAll('.seg button').on('click',function(){geo=this.dataset.geo;d3.selectAll('.seg button').attr('aria-pressed',function(){return this.dataset.geo===geo});draw();});
+  d3.select('#measure').on('change',function(){measure=this.value;draw();});
+  d3.select('#find').on('change',function(){
+    const v=this.value.toLowerCase(); svg.selectAll('path.unit').classed('hl',d=>nameOf(d).toLowerCase()===v);
+    const hit=svg.selectAll('path.unit.hl'); if(!hit.empty()){const d=hit.datum(); const b=hit.node().getBoundingClientRect(); tip({clientX:b.x+b.width/2,clientY:b.y+b.height/2},d); hit.raise();}
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+
+  const notes=[
+    `<strong>Source.</strong> Centers for Medicare &amp; Medicaid Services (CMS), Provider of Services File, Clinical Laboratories, July to September 2026 release (${fmt(S.cms_records)} records). Population: US Census Bureau, American Community Survey 5-year estimates 2020 to 2024, table B01003. Boundaries: US Census Bureau cartographic boundary files via the us-atlas package.`,
+    `<strong>Open labs.</strong> A lab counts as open when its CMS termination code is 00 ("active"). ${fmt(S.closed_records)} closed records are excluded.`,
+    `<strong>Moderate and high complexity</strong> means a Certificate of Compliance or Certificate of Accreditation. Waived-only sites hold a Certificate of Waiver. Labs with a Registration certificate (${fmt(S.registration)}) have applied for moderate or high complexity testing but have not yet been inspected; they are shown separately.`,
+    `<strong>Testing specialties</strong> (chemistry, hematology, microbiology, immunohematology) are not in the public CMS file, so this map cannot show them.`,
+    `<strong>Counties.</strong> Labs are placed in counties using CMS's own county code. Connecticut uses its former 8 counties, with 2017 to 2021 population, because CMS has not adopted the new planning regions. ${fmt(S.open_labs_no_county_code)} open labs have no county code and ${fmt(S.open_labs_county_code_unmatched)} carry codes that match no current county (mostly outdated Alaska borough codes and US territories). They count toward state totals but not county rates.`,
+    `<strong>What a count does not show.</strong> A count of labs is not a count of testing. One large hospital lab may run more tests than hundreds of small sites, and people often get tested outside their home county. Counties with few residents can show high rates from one or two labs.`,
+    `<strong>Author.</strong> Queenesther Ekwebelam, Independent Researcher, Indianapolis, Indiana, USA (ORCID <a href="https://orcid.org/0009-0003-9366-6812">0009-0003-9366-6812</a>). Built from public data. Code MIT, data CC BY 4.0. Citation: see the project repository.`
+  ];
+  d3.select('#notes').selectAll('li').data(notes).join('li').html(d=>d);
+  draw();
+})();
+</script>
+</body>
+</html>
