@@ -1,0 +1,47 @@
+{
+ "_note": "Independent profile of the full CMS file, computed by streaming the CSV in a browser on 2026-11-20 before the Python pipeline ran. 03_qa.py must reproduce these counts exactly.",
+ "source": "https://data.cms.gov/sites/default/files/2026-10/fb46beda-9e19-4141-882e-7da5fd35b6da/Clia_Data.Q3_2026.csv",
+ "bytes": 221994249,
+ "records": 686058,
+ "malformed_rows": 0,
+ "columns": 103,
+ "unique_clia_numbers": 686058,
+ "duplicate_clia_numbers": 0,
+ "active_PGM_TRMNTN_CD_00": 299345,
+ "pgm_and_clia_termination_codes_agree": true,
+ "active_by_CRTFCT_TYPE_CD": {
+  "1_compliance": 15237,
+  "2_waiver": 244230,
+  "3_accreditation": 15821,
+  "4_ppm": 22034,
+  "9_registration": 2023
+ },
+ "active_by_GNRL_FAC_TYPE_CD_selected": {
+  "14_hospital": 9386,
+  "15_independent": 7816,
+  "21_physician_office": 115548,
+  "29_other": 39486,
+  "20_pharmacy": 22634
+ },
+ "active_missing_fips": 329,
+ "active_with_expiration_before_2026-10-01": 1180,
+ "active_lab_classification": {
+  "00_clia": 282777,
+  "05_clia_exempt": 15457,
+  "10_va": 1111
+ },
+ "active_accreditation_flags": {
+  "AABB": 246,
+  "CAP": 7419,
+  "COLA": 5800,
+  "JCAHO": 3280
+ },
+ "termination_code_95_not_in_layout": 98,
+ "skeleton_records_all": 607159,
+ "termination_codes_top_all_records": {
+  "08_nonpayment_of_fees": 191197,
+  "01_merger_or_closure": 136223,
+  "12_no_longer_testing": 25939
+ },
+ "_note_added_2026-12-31": "termination_codes_top_all_records were recorded from the same 2026-11-20 browser run (tool output) and added here so every number in the paper has a file source."
+}
