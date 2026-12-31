@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+title: "CLIA Laboratory Capacity Dataset and Public Map"
+version: "1.0.0"
+authors:
+  - family-names: "Ekwebelam"
+    given-names: "Queenesther"
+    orcid: "https://orcid.org/0009-0003-9366-6812"
+    email: "ekwebelamqueen@gmail.com"
+    affiliation: "Independent Researcher, Indianapolis, Indiana, USA"
+license: CC-BY-4.0
+repository-code: "https://github.com/qekwebelam/clia-lab-capacity"
