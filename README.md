@@ -1,6 +1,6 @@
 # CLIA Laboratory Capacity Dataset and Public Map
 
-**Status: v1.0.0.** Data quarter: July to September 2026 (CMS Provider of Services file, Q3 2026 release).
+**Status: v1.0.0.** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25838470.svg)](https://doi.org/10.5281/zenodo.25838470) Data quarter: July to September 2026 (CMS Provider of Services file, Q3 2026 release).
 
 Every US laboratory that tests human specimens must hold a certificate under the Clinical Laboratory Improvement Amendments of 1988 (CLIA). This project turns the federal list of those laboratories into a clean county and state table: how many open labs each place has, whether they run only simple waived tests or moderate and high complexity testing, what kind of lab they are (hospital, independent, physician office), and how that compares to population. It supplies the denominators for measuring laboratory quality as rates, and a public map anyone can use.
 
@@ -33,7 +33,9 @@ v1.0 counts were produced by streaming the full CMS file in a browser (the build
 See `data/raw/PROVENANCE.txt` for file sizes, fingerprints and dates.
 
 ## License and citation
-Code MIT; data and documents CC BY 4.0. Cite using `CITATION.cff` (DOI added on release).
+Code MIT; data and documents CC BY 4.0. Cite as: Ekwebelam, Q. (2026). *CLIA Laboratory Capacity Dataset and Public Map* (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.25838470
+
+All versions: https://doi.org/10.5281/zenodo.25838469
 
 Maintainer: Queenesther Ekwebelam, Independent Researcher, Indianapolis, Indiana, USA · ORCID [0009-0003-9366-6812](https://orcid.org/0009-0003-9366-6812) · ekwebelamqueen@gmail.com
 
